@@ -1,0 +1,295 @@
+:root {
+  --bg: #f2f5f8;
+  --panel: #ffffff;
+  --ink: #132034;
+  --muted: #5e6f84;
+  --line: #d9e2eb;
+  --primary: #0a7ff0;
+  --success: #0f8a5f;
+  --warning: #a36a00;
+  --error: #b22222;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 10% 10%, #e8f2ff 0%, var(--bg) 50%, #eef3f7 100%);
+}
+
+.app-shell {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.topbar,
+.upload-card,
+.sidebar,
+.map-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(15, 34, 56, 0.08);
+}
+
+.topbar {
+  padding: 18px 20px;
+}
+
+.topbar h1 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+
+.topbar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.upload-card {
+  padding: 16px 20px;
+}
+
+.upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+input[type="file"] {
+  flex: 1;
+  min-width: 260px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.message {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background: #eef3f7;
+  color: #1f3149;
+  border: 1px solid #d7e2ed;
+}
+
+.message.success {
+  background: #e8f7f0;
+  border-color: #cbeadf;
+  color: var(--success);
+}
+
+.message.warning {
+  background: #fff5e4;
+  border-color: #f4ddb4;
+  color: var(--warning);
+}
+
+.message.error {
+  background: #ffecec;
+  border-color: #f5c5c5;
+  color: var(--error);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 16px;
+  min-height: 580px;
+}
+
+.sidebar {
+  padding: 14px;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 10px;
+}
+
+.sidebar h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.track-list {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: auto;
+  min-height: 210px;
+  max-height: 300px;
+  background: #f8fbff;
+  padding: 8px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.track-list.empty {
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.track-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #dbe5f0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #173251;
+  padding: 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.track-item strong {
+  font-size: 0.95rem;
+}
+
+.track-item span {
+  font-size: 0.86rem;
+  color: #425d78;
+}
+
+.track-item.active {
+  border-color: #89baf6;
+  background: #e9f3ff;
+}
+
+.toggles {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  background: #f8fbff;
+}
+
+.toggles label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.93rem;
+}
+
+.summary {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fbfdff;
+}
+
+.summary.hidden {
+  display: none;
+}
+
+.summary h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.summary dl {
+  margin: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.summary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.summary dt {
+  color: #4f6278;
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.warnings h4 {
+  margin: 12px 0 6px;
+  font-size: 0.92rem;
+}
+
+.warnings ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  color: #5f3000;
+}
+
+.map-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  min-height: 580px;
+}
+
+.marker-icon {
+  border-radius: 999px;
+  color: #fff;
+  text-align: center;
+  line-height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+.marker-start {
+  background: #0d9f5d;
+}
+
+.marker-end {
+  background: #c7382c;
+}
+
+@media (max-width: 980px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    grid-template-rows: auto auto auto auto;
+  }
+
+  #map {
+    min-height: 420px;
+  }
+}

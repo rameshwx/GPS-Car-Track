@@ -1,0 +1,82 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gis_web
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_TIMEZONE: ${APP_TIMEZONE:-Asia/Colombo}
+      OSRM_BASE_URL: ${OSRM_BASE_URL:-http://osrm:5000}
+      OSRM_MATCH_CHUNK_SIZE: ${OSRM_MATCH_CHUNK_SIZE:-90}
+      OSRM_MATCH_OVERLAP: ${OSRM_MATCH_OVERLAP:-10}
+      OSRM_MATCH_RADIUS_M: ${OSRM_MATCH_RADIUS_M:-80}
+      CHUNK_OVERLAP_JOIN_TOLERANCE_M: ${CHUNK_OVERLAP_JOIN_TOLERANCE_M:-40}
+      ROAD_BRIDGE_GAP_MIN_M: ${ROAD_BRIDGE_GAP_MIN_M:-120}
+      STOP_RADIUS_M: ${STOP_RADIUS_M:-100}
+      STOP_MIN_DURATION_S: ${STOP_MIN_DURATION_S:-300}
+      PINGPONG_RETURN_RADIUS_M: ${PINGPONG_RETURN_RADIUS_M:-35}
+      PINGPONG_JUMP_MIN_M: ${PINGPONG_JUMP_MIN_M:-80}
+      PINGPONG_CYCLE_MAX_S: ${PINGPONG_CYCLE_MAX_S:-180}
+      MAX_CAR_SPEED_KMH: ${MAX_CAR_SPEED_KMH:-150}
+      MERGE_DEDUP_TOLERANCE_M: ${MERGE_DEDUP_TOLERANCE_M:-5}
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+      OSRM_REQUEST_TIMEOUT_S: ${OSRM_REQUEST_TIMEOUT_S:-15}
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - osrm
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/api/health.php >/dev/null || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    container_name: gis_osrm
+    ports:
+      - "${OSRM_HOST_PORT:-5000}:5000"
+    volumes:
+      - ./osrm-data:/data
+    command: >
+      sh -lc '
+      set -eu;
+      OSRM_BASE=$$(ls /data/*.osrm.partition 2>/dev/null | head -n 1 | sed "s/\\.osrm\\.partition$$//" || true);
+      if [ -z "$$OSRM_BASE" ]; then
+        OSRM_BASE=$$(ls /data/*.osrm 2>/dev/null | head -n 1 || true);
+      fi;
+      if [ -z "$$OSRM_BASE" ]; then
+        echo "No prepared OSRM dataset found in /data. Run: docker compose --profile prepare run --rm osrm-prepare";
+        exit 1;
+      fi;
+      osrm-routed --algorithm mld "$$OSRM_BASE"
+      '
+
+  osrm-prepare:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    container_name: gis_osrm_prepare
+    profiles: ["prepare"]
+    volumes:
+      - ./osrm-data:/data
+    command: >
+      sh -lc '
+      set -eu;
+      OSM_PBF=$$(ls /data/*.osm.pbf 2>/dev/null | head -n 1 || true);
+      if [ -z "$$OSM_PBF" ]; then
+        echo "No .osm.pbf found in /data. Download one first (see scripts/download-osm.sh).";
+        exit 1;
+      fi;
+      BASE=$${OSM_PBF%.osm.pbf};
+      if [ -f "$${BASE}.osrm.partition" ]; then
+        echo "OSRM data already prepared: $${BASE}";
+        exit 0;
+      fi;
+      echo "Preparing OSRM for $$OSM_PBF";
+      osrm-extract -p /opt/car.lua "$$OSM_PBF";
+      osrm-partition "$${BASE}.osrm";
+      osrm-customize "$${BASE}.osrm";
+      echo "OSRM preparation complete.";
+      '

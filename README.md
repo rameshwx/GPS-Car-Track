@@ -2,6 +2,11 @@
 
 This app uploads Android GPS `.xlsx` logs, removes stationary jitter/noise, map-matches to roads (car profile), draws the path, and reports distance in kilometers.
 
+## Requirements
+
+- Docker Engine / Docker Desktop (with Docker Compose)
+- `curl` (for the OSM download script)
+
 ## Features
 
 - Upload `.xlsx` with columns:
@@ -31,6 +36,22 @@ This app uploads Android GPS `.xlsx` logs, removes stationary jitter/noise, map-
 - `scripts/download-osm.sh` - default Sri Lanka extract download
 - `scripts/prepare-osrm.sh` - one-time OSRM graph prep
 
+## OSM Data (Required)
+
+The OSRM extract file `sri-lanka-latest.osm.pbf` is required but **not included** in this repository because it exceeds GitHub file size limits. Use the download script to fetch it into `osrm-data/`:
+
+```bash
+./scripts/download-osm.sh
+```
+
+By default this downloads the Sri Lanka extract from Geofabrik. To use a different country/region, set `OSM_URL` to the `.osm.pbf` for your area (from Geofabrik or another provider) and optionally pass an output directory:
+
+```bash
+OSM_URL="https://download.geofabrik.de/asia/india-latest.osm.pbf" ./scripts/download-osm.sh ./osrm-data
+```
+
+If you want to use any country, just point `OSM_URL` to that country/region’s `.osm.pbf`, re-run the download, then run `./scripts/prepare-osrm.sh` again to rebuild the OSRM graph for the new map.
+
 ## Quick Start
 
 1. Copy env defaults:
@@ -41,7 +62,7 @@ cp .env.example .env
 
 If ports are already in use, edit `.env` and change `APP_PORT` / `OSRM_HOST_PORT`.
 
-2. Download Sri Lanka map extract:
+2. Download the Sri Lanka map extract (not stored in this repo due to GitHub size limits):
 
 ```bash
 ./scripts/download-osm.sh
@@ -136,3 +157,13 @@ Returns app + OSRM connectivity status.
 
 - Public OSRM demo servers are not suitable for large day tracks; use self-hosted OSRM from this stack.
 - If OSRM matching fails for a chunk, that chunk falls back to filtered raw coordinates and a warning is returned.
+
+## Troubleshooting
+
+- Download script fails or is slow: retry the command, or set a different `OSM_URL` to another Geofabrik mirror/region. Make sure `curl` is available in your PATH.
+- `prepare-osrm.sh` fails with missing input: confirm `osrm-data/sri-lanka-latest.osm.pbf` exists and is fully downloaded.
+- OSRM container exits during prepare: ensure Docker has enough memory/CPU, then re-run `./scripts/prepare-osrm.sh`.
+
+## Contributing
+
+Issues and pull requests are welcome. For functional changes, please run the tests shown above.
